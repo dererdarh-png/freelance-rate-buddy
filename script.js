@@ -1,44 +1,95 @@
-document.getElementById('rateForm').addEventListener('submit', function (e) {
-  e.preventDefault();
+// DOM references
+const form = document.getElementById('rateForm');
+const monthlyIncomeInput = document.getElementById('monthlyIncome');
+const monthlyExpensesInput = document.getElementById('monthlyExpenses');
+const hoursPerWeekInput = document.getElementById('hoursPerWeek');
+const calculateBtn = document.getElementById('calculateBtn');
 
-  // Read input values
-  const income = parseFloat(document.getElementById('income').value);
-  const hoursPerWeek = parseFloat(document.getElementById('hours').value);
-  const expenses = parseFloat(document.getElementById('expenses').value);
-  const billablePercent = parseFloat(document.getElementById('billable').value);
-  const serviceType = document.getElementById('service').value;
+const monthlyIncomeError = document.getElementById('monthlyIncomeError');
+const monthlyExpensesError = document.getElementById('monthlyExpensesError');
+const hoursPerWeekError = document.getElementById('hoursPerWeekError');
 
-  // Validate inputs (extra safety)
-  if (
-    isNaN(income) || income <= 0 ||
-    isNaN(hoursPerWeek) || hoursPerWeek <= 0 ||
-    isNaN(expenses) || expenses < 0 ||
-    isNaN(billablePercent) || billablePercent <= 0 || billablePercent > 100 ||
-    !serviceType
-  ) {
-    alert('Please fill all fields with valid values.');
-    return;
-  }
+const resultsSection = document.getElementById('results');
+const hourlyRateOutput = document.getElementById('hourlyRate');
+const quoteSmallOutput = document.getElementById('quoteSmall');
+const quoteMediumOutput = document.getElementById('quoteMedium');
+const quoteLargeOutput = document.getElementById('quoteLarge');
 
-  // Calculate real hourly rate
-  // Monthly working hours = hours per week * 4.33 (average weeks per month) * (billable %)
-  const monthlyWorkingHours = hoursPerWeek * 4.33 * (billablePercent / 100);
+// Helper: format currency
+function formatCurrency(amount) {
+  return '$' + amount.toFixed(2);
+}
 
-  // Hourly rate formula: (Desired income + expenses) / billable hours
-  const hourlyRate = (income + expenses) / monthlyWorkingHours;
+// Validation function
+function validateInput(input, min, max = Infinity) {
+  const value = parseFloat(input.value);
+  if (isNaN(value)) return 'Please enter a number.';
+  if (value < min) return `Value must be at least ${min}.`;
+  if (value > max) return `Value must be no more than ${max}.`;
+  return '';
+}
 
-  // Suggested minimum project quote = hourly rate * 10 hours (example)
-  const projectMinimum = hourlyRate * 10;
+// Real-time validation & enabling button
+function validateForm() {
+  monthlyIncomeError.textContent = validateInput(monthlyIncomeInput, 1);
+  monthlyExpensesError.textContent = validateInput(monthlyExpensesInput, 0);
+  hoursPerWeekError.textContent = validateInput(hoursPerWeekInput, 1, 168);
 
-  // Generate simple price justification (dummy GPT style)
-  const justification = `To achieve a monthly income of $${income.toFixed(2)} after covering $${expenses.toFixed(2)} expenses, considering you can bill ${billablePercent.toFixed(1)}% of your time working ${hoursPerWeek} hours per week on ${serviceType} projects, your hourly rate should be around $${hourlyRate.toFixed(2)}. Charging at least $${projectMinimum.toFixed(2)} per project ensures your work is sustainable and profitable.`;
+  const hasErrors = monthlyIncomeError.textContent || monthlyExpensesError.textContent || hoursPerWeekError.textContent;
 
-  // Update the UI
-  document.getElementById('hourlyRate').textContent = hourlyRate.toFixed(2);
-  document.getElementById('projectMinimum').textContent = projectMinimum.toFixed(2);
-  document.getElementById('justification').textContent = justification;
-  document.getElementById('results').style.display = 'block';
+  calculateBtn.disabled = Boolean(hasErrors);
+}
 
-  // Scroll results into view on mobile
-  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+monthlyIncomeInput.addEventListener('input', validateForm);
+monthlyExpensesInput.addEventListener('input', validateForm);
+hoursPerWeekInput.addEventListener('input', validateForm);
+
+// Copy to clipboard handler
+document.addEventListener('click', e => {
+  if (!e.target.classList.contains('copy-btn')) return;
+  const targetId = e.target.getAttribute('data-copy-target');
+  const textToCopy = document.getElementById(targetId).textContent;
+  if (!textToCopy) return;
+  navigator.clipboard.writeText(textToCopy).then(() => {
+    const originalText = e.target.textContent;
+    e.target.textContent = 'Copied!';
+    setTimeout(() => (e.target.textContent = originalText), 1500);
+  }).catch(() => {
+    alert('Failed to copy. Please try manually.');
+  });
 });
+
+// Form submit handler
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  validateForm();
+  if (calculateBtn.disabled) return;
+
+  const monthlyIncome = parseFloat(monthlyIncomeInput.value);
+  const monthlyExpenses = parseFloat(monthlyExpensesInput.value);
+  const hoursPerWeek = parseFloat(hoursPerWeekInput.value);
+
+  // Calculate hourly rate
+  const totalMonthlyNeed = monthlyIncome + monthlyExpenses;
+  const hoursPerMonth = hoursPerWeek * 4; // approx 4 weeks/month
+  const hourlyRate = totalMonthlyNeed / hoursPerMonth;
+
+  // Calculate project quotes
+  const quoteSmall = hourlyRate * 5;   // 5 hours
+  const quoteMedium = hourlyRate * 10; // 10 hours
+  const quoteLarge = hourlyRate * 20;  // 20 hours
+
+  // Update results
+  hourlyRateOutput.textContent = formatCurrency(hourlyRate);
+  quoteSmallOutput.textContent = formatCurrency(quoteSmall);
+  quoteMediumOutput.textContent = formatCurrency(quoteMedium);
+  quoteLargeOutput.textContent = formatCurrency(quoteLarge);
+
+  resultsSection.style.display = 'block';
+
+  // Scroll to results for mobile friendliness
+  resultsSection.scrollIntoView({ behavior: 'smooth' });
+});
+
+// Initial validation on page load
+validateForm();
