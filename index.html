@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Freelance Rate Calculator - FreelanceRateBuddy</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 1rem;
+      background: #f7f9fc;
+      color: #222;
+    }
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.5rem;
+      font-size: 1rem;
+      margin-top: 0.3rem;
+      box-sizing: border-box;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 1.5rem;
+      padding: 0.75rem;
+      width: 100%;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 5px;
+      background-color: #0077cc;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #005fa3;
+    }
+    #results {
+      margin-top: 2rem;
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+    }
+  </style>
+</head>
+<body>
+  <h1>Freelance Rate Calculator</h1>
+  <p>Calculate your true hourly rate & project minimum quote.</p>
+
+  <form id="rateForm">
+    <label for="income">Desired monthly income ($):</label>
+    <input type="number" id="income" required min="1" step="any" placeholder="e.g. 4000" />
+
+    <label for="hours">Hours per week you can work:</label>
+    <input type="number" id="hours" required min="1" max="168" step="any" placeholder="e.g. 30" />
+
+    <label for="expenses">Monthly expenses ($):</label>
+    <input type="number" id="expenses" required min="0" step="any" placeholder="e.g. 500" />
+
+    <label for="billable">Billable hours percentage (%):</label>
+    <input type="number" id="billable" required min="1" max="100" step="any" placeholder="e.g. 80" />
+
+    <label for="service">Type of service:</label>
+    <select id="service" required>
+      <option value="">Select service type</option>
+      <option value="design">Design</option>
+      <option value="writing">Writing</option>
+      <option value="development">Development</option>
+      <option value="marketing">Marketing</option>
+      <option value="consulting">Consulting</option>
+      <option value="other">Other</option>
+    </select>
+
+    <button type="submit">Calculate Rate</button>
+  </form>
+
+  <div id="results" style="display:none;">
+    <h2>Your Results:</h2>
+    <p><strong>Recommended Hourly Rate:</strong> $<span id="hourlyRate"></span></p>
+    <p><strong>Suggested Minimum Project Quote:</strong> $<span id="projectMinimum"></span></p>
+    <p><strong>Price Justification:</strong></p>
+    <p id="justification"></p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
